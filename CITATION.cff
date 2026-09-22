@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use these bounded verification artifacts, please cite the AMNAI Research Release landing page."
+title: "AMNAI Research Release Artifacts"
+version: 0.2
+date-released: 2026-09-22
+url: "https://amnai.org/research-release/"
+authors:
+  - name: "AMN Artificial Intelligence"
+license: "All rights reserved"

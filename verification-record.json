@@ -1,0 +1,30 @@
+{
+  "schema": "amnai.research-release.verification-record.v1",
+  "release_version": "0.2",
+  "landing_page": "https://amnai.org/research-release/",
+  "verification_status": "CERTIFIED",
+  "verification_scope": "FIXED_LEAN_STATEMENT_UNDER_LISTED_AXIOMS",
+  "obligation": {
+    "id": "nat_add_comm",
+    "version": 1,
+    "binders": "(a b : Nat)",
+    "statement": "a + b = b + a",
+    "specification_sha256": "ecd36850f003dba5e92dbfd745a464317241f3b8c5f9d90fd6eabc9b98e6fc8f"
+  },
+  "source_sha256": "49eaf3451154653a755959795f88c8b07420752fda223d5bc430527e06fb7ccc",
+  "certificate_sha256": "d25bf1852ee7b98d803663b5ee973138a999bc86905358843ea92aef4eac3246",
+  "verification_environment": {
+    "lean_version": "4.19.0",
+    "mathlib_revision": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+    "dockerfile_sha256": "7d4cb53936d0dfe52760db5335d2ac1c440c04e9f8a0f95cba2179e77c37fe44",
+    "lake_manifest_sha256": "5c6421b650bc87a2427a892a39e5522dc44543ca4ac1bd6e9f08d536c044a752",
+    "image_id": "sha256:80580048255bd4fff49d4d91cd87cd6b56be9b17c82609961a6f877742fe406f"
+  },
+  "axioms_reported": [],
+  "allowed_axioms": ["Classical.choice", "Quot.sound", "propext"],
+  "limits": [
+    "The certificate concerns the fixed encoded statement only.",
+    "It does not validate external data, provider output, or a general research claim.",
+    "It does not establish a general deterministic language model."
+  ]
+}
