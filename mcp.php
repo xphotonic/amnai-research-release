@@ -13,6 +13,15 @@ header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {http_response_code(204);exit;}
 // The GET diagnostic is public metadata only. Standard MCP uses POST.
+require_once __DIR__.'/mcp-core.php';
+if ($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['check']??null)==='1') {
+  try{
+    $check=amBackend('verify',[]);
+    http_response_code($check['status']==='VERIFIED'?200:503);
+    echo json_encode(['schema'=>'amnai.fabric-mcp.live-check/1','transport'=>'POST JSON-RPC','status'=>$check['status'],'graph_check'=>$check,'native_vps8'=>'NOT_RUN'],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+  }catch(Throwable $e){http_response_code(503);echo json_encode(['status'=>'BLOCKED','reason'=>$e->getMessage()]);}
+  exit;
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {http_response_code(405);echo '{"error":"METHOD_NOT_ALLOWED"}';exit;}
 if (isset($_SERVER['CONTENT_LENGTH']) && (int)$_SERVER['CONTENT_LENGTH'] > 16384) {http_response_code(413);echo '{"error":"REQUEST_TOO_LARGE"}';exit;}
 $raw=file_get_contents('php://input',false,null,0,16385);
@@ -43,16 +52,7 @@ function validUrl($v): bool {
     $p=parse_url($v);
     return is_array($p)&&($p['scheme']??'')==='https'&&($p['host']??'')==='amnai.org'&&!isset($p['user'])&&!isset($p['pass'])&&!isset($p['port'])&&!isset($p['query'])&&!isset($p['fragment']);
 }
-require_once __DIR__.'/mcp-core.php';
 function backend(string $operation,array $args): array { return amBackend($operation,$args); }
-if ($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['check']??null)==='1') {
-  try{
-    $check=backend('verify',[]);
-    http_response_code($check['status']==='VERIFIED'?200:503);
-    echo json_encode(['schema'=>'amnai.fabric-mcp.live-check/1','transport'=>'POST JSON-RPC','status'=>$check['status'],'graph_check'=>$check,'native_vps8'=>'NOT_RUN'],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-  }catch(Throwable $e){http_response_code(503);echo json_encode(['status'=>'BLOCKED','reason'=>$e->getMessage()]);}
-  exit;
-}
 
 if(!is_array($req) || ($req['jsonrpc']??null)!=='2.0') rpcError(null,-32600,'INVALID_REQUEST');
 if(!array_key_exists('id',$req)) {http_response_code(202);exit;}
