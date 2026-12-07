@@ -12,6 +12,7 @@ header('Access-Control-Allow-Origin: https://chatgpt.com');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {http_response_code(204);exit;}
+// The GET diagnostic is public metadata only. Standard MCP uses POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {http_response_code(405);echo '{"error":"METHOD_NOT_ALLOWED"}';exit;}
 if (isset($_SERVER['CONTENT_LENGTH']) && (int)$_SERVER['CONTENT_LENGTH'] > 16384) {http_response_code(413);echo '{"error":"REQUEST_TOO_LARGE"}';exit;}
 $raw=file_get_contents('php://input',false,null,0,16385);
@@ -42,16 +43,17 @@ function validUrl($v): bool {
     $p=parse_url($v);
     return is_array($p)&&($p['scheme']??'')==='https'&&($p['host']??'')==='amnai.org'&&!isset($p['user'])&&!isset($p['pass'])&&!isset($p['port'])&&!isset($p['query'])&&!isset($p['fragment']);
 }
-function backend(string $operation,array $args): array {
-    $url='https://entangentlab.com/amnai-fabric-dev/?'.http_build_query(['api'=>$operation]+$args, '', '&', PHP_QUERY_RFC3986);
-    $ctx=stream_context_create(['http'=>['method'=>'GET','timeout'=>12,'follow_location'=>0,'header'=>"Accept: application/json\r\nUser-Agent: AMNAI-MCP/0.1\r\n"],'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]]);
-    $body=@file_get_contents($url,false,$ctx);
-    if (!is_string($body) || strlen($body)>250000) throw new RuntimeException('VERIFIED_BACKEND_UNAVAILABLE');
-    $json=json_decode($body,true,32,JSON_THROW_ON_ERROR);
-    if(!is_array($json)||empty($json['request_id'])||!isset($json['status']))throw new RuntimeException('INVALID_BACKEND_RECEIPT');
-    if($operation!=='native' && ($json['source_sha256']??'')!=='8061b7694c4518584b6bf07484b420ae8e0cb14c28a98108515cb88b77ed0695')throw new RuntimeException('SOURCE_PIN_MISMATCH');
-    return $json;
+require_once __DIR__.'/mcp-core.php';
+function backend(string $operation,array $args): array { return amBackend($operation,$args); }
+if ($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['check']??null)==='1') {
+  try{
+    $check=backend('verify',[]);
+    http_response_code($check['status']==='VERIFIED'?200:503);
+    echo json_encode(['schema'=>'amnai.fabric-mcp.live-check/1','transport'=>'POST JSON-RPC','status'=>$check['status'],'graph_check'=>$check,'native_vps8'=>'NOT_RUN'],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+  }catch(Throwable $e){http_response_code(503);echo json_encode(['status'=>'BLOCKED','reason'=>$e->getMessage()]);}
+  exit;
 }
+
 if(!is_array($req) || ($req['jsonrpc']??null)!=='2.0') rpcError(null,-32600,'INVALID_REQUEST');
 if(!array_key_exists('id',$req)) {http_response_code(202);exit;}
 $id=$req['id'];
