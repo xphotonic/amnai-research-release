@@ -7,3 +7,7 @@ Header always set X-Content-Type-Options "nosniff"
 <FilesMatch "^(\.env|\.git|\.htaccess|README.*)$">
 Require all denied
 </FilesMatch>
+
+<FilesMatch "^(arbspectruby-smokeprobe\\.php|mcp-post-acceptance\\.php)$">
+Require all denied
+</FilesMatch>
