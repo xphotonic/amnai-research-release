@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0b13"><title>AMNAI | مختبر الحساب</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<body>
+<header class="top"><a class="brand" href="https://amnai.org/" aria-label="AMNAI الرئيسية">AMNAI<span>RESEARCH</span></a><a class="back" href="https://amnai.org/">المنظومة ←</a></header>
+<main>
+<section class="hero"><p class="eyebrow">حساب قابل لإعادة التحقق</p><h1>من الدائرة<br>إلى إيصال التنفيذ<span>.</span></h1><p class="intro">احسب تكامل النواة المزدوجة على دائرة ذات مركز مركب. تُنفّذ كل عملية على VPS8 عبر Acb، وتعود بحدود عددية وإيصال مستقل.</p><div class="tags"><span>مدخلات كسرية دقيقة</span><span>96–256 bit</span><span>اتجاه عكس عقارب الساعة</span></div></section>
+<section class="workspace" aria-label="حساب التكامل">
+<div class="panel inputs"><div class="section-head"><span class="num">01</span><div><p class="eyebrow">تحديد المسار</p><h2>الدائرة والنواة</h2></div></div>
+<p class="equation" dir="ltr">K(z) = (z − γ)/(a² + (z − γ)²) + (z + γ)/(a² + (z + γ)²)</p>
+<form id="form" novalidate><div class="fields">
+<label>الإزاحة <b dir="ltr">a ≥ 0</b><input name="a" id="a" value="3/8" maxlength="64" inputmode="text" spellcheck="false" dir="ltr" autocomplete="off" required></label>
+<label>الارتفاع <b dir="ltr">γ > 0</b><input name="gamma" id="gamma" value="1/2" maxlength="64" inputmode="text" spellcheck="false" dir="ltr" autocomplete="off" required></label>
+<label>نصف القطر <b dir="ltr">r > 0</b><input name="radius" id="radius" value="1/4" maxlength="64" inputmode="text" spellcheck="false" dir="ltr" autocomplete="off" required></label>
+<label>الدقة <b dir="ltr">bit</b><select name="bits" id="bits" dir="ltr"><option>96</option><option>128</option><option selected>192</option><option>256</option></select></label>
+<label>الجزء الحقيقي للمركز<input name="center_re" id="center_re" value="1/2" maxlength="64" inputmode="text" spellcheck="false" dir="ltr" autocomplete="off" required></label>
+<label>الجزء التخيلي للمركز<input name="center_im" id="center_im" value="3/8" maxlength="64" inputmode="text" spellcheck="false" dir="ltr" autocomplete="off" required></label>
+</div><p class="hint">اكتب كسرًا مثل <b dir="ltr">3/8</b> أو عددًا عشريًا. يبقى الرقم دقيقًا عند إرساله.</p>
+<fieldset class="presets"><legend>أمثلة جاهزة للمدخلات</legend><button type="button" data-preset="single">قطب واحد · πi</button><button type="button" data-preset="empty">دائرة خالية · 0</button><button type="button" data-preset="merged">قطب مندمج · 2πi</button><button type="button" data-preset="contact">مسار يمر بقطب</button></fieldset>
+<button id="run" class="primary" type="submit">تنفيذ الحساب على VPS8 <span>↗</span></button></form>
+<p class="scope">النواة هنا نموذج رياضي بمعلمات محددة. نتيجة التكامل لا تثبت فرضية ريمان.</p></div>
+<div class="panel output"><div class="section-head"><span class="num">02</span><div><p class="eyebrow">الدليل العائد من الخادم</p><h2>نتيجة التنفيذ</h2></div><span class="badge" id="status">NOT_RUN</span></div>
+<div id="message" class="message" role="status" aria-live="polite">لم تُشغّل عملية في هذه الصفحة بعد. اختر المدخلات ثم اضغط تنفيذ الحساب.</div>
+<div id="results" hidden><div class="result-block"><span class="label">الحصر العددي المحسوب</span><pre id="display" dir="ltr"></pre></div><div class="metrics"><div><span>مرجع البواقي النظري</span><strong id="expected" dir="ltr">—</strong></div><div><span>تقييمات الدالة</span><strong id="evaluations">—</strong></div><div><span>زمن العملية بالثواني</span><strong id="duration">—</strong></div></div>
+<div class="request"><span class="label">معرّف طلب الخادم</span><code id="request-id" dir="ltr"></code></div>
+<details><summary>الحدود الدقيقة وبصمات الأدلة</summary><dl id="details"></dl></details>
+<div class="receipt-actions"><button type="button" class="secondary" id="download">تحقق من الإيصال ونزّله</button><a id="receipt-link" href="#">ملف الإيصال</a></div><p class="hint" id="download-state" role="status"></p>
+<details><summary>النتيجة والإيصال بصيغة JSON</summary><pre id="raw" class="raw" dir="ltr"></pre></details></div>
+</div></section>
+<section class="catalog-section"><div class="catalog-heading"><div><p class="eyebrow">سجل الأبحاث</p><h2>نتائج ووحدات مرتبطة</h2></div><span id="catalog-time" class="hint"></span></div><p class="catalog-note">الحالات التالية من سجل الأدلة المنشور. اختيار بطاقة يفتح نتيجتها أو وحدتها؛ لا يبدأ تنفيذًا جديدًا.</p><div id="catalog" class="catalog"></div></section>
+</main><footer>AMNAI <span>مدخل دقيق · تنفيذ محدد · إيصال يمكن مطابقته</span></footer>
+</body></html>
