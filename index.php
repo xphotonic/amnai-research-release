@@ -48,24 +48,6 @@ if(isset($_GET['api'])){
   if(!is_string($op)) reply(400,['request_id'=>$id,'status'=>'REJECTED','reason'=>'INVALID_OPERATION']);
   if($_SERVER['REQUEST_METHOD']!=='GET') reply(405,['request_id'=>$id,'status'=>'REJECTED','reason'=>'METHOD_NOT_ALLOWED']);
   if($op==='governance'){try{$g=agIdentity();reply(200,['schema'=>'amnai.arbspectruby.governance-check/1','request_id'=>$id,'status'=>'VERIFIED','verification_scope'=>'GOVERNANCE_CONTRACT_ONLY','governing_language'=>$g]);}catch(Throwable $e){reply(503,['request_id'=>$id,'status'=>'BLOCKED','reason'=>$e->getMessage()]);}}
-  if($op==='postcheck'){
-    $payload=json_encode(['jsonrpc'=>'2.0','id'=>670,'method'=>'tools/call','params'=>['name'=>'fabric_governance','arguments'=>(object)[]]],JSON_THROW_ON_ERROR);
-    $code=0;$response=false;$reason='';
-    $uri='https://entangentlab.com/amnai-fabric-dev/mcp.php';
-    if(function_exists('curl_init')){
-      $ch=curl_init($uri);
-      curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$payload,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>8,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Content-Type: application/json','Accept: application/json, text/event-stream','MCP-Protocol-Version: 2025-06-18']]);
-      $response=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$reason=curl_error($ch);curl_close($ch);
-    }else{
-      $ctx=stream_context_create(['http'=>['method'=>'POST','timeout'=>8,'ignore_errors'=>true,'header'=>"Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: 2025-06-18\r\n",'content'=>$payload],'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]]);
-      $response=@file_get_contents($uri,false,$ctx);
-      foreach($http_response_header??[] as $h)if(preg_match('~^HTTP/\S+\s+(\d+)~',$h,$mm)){$code=(int)$mm[1];break;}
-    }
-    $msg=is_string($response)?json_decode($response,true):null;
-    $detail=is_array($msg)?json_decode($msg['result']['content'][0]['text']??'{}',true):null;
-    $pass=($code===200&&($msg['id']??null)===670&&($detail['status']??null)==='VERIFIED'&&($detail['governing_language']['name']??null)==='ArbSpectRuby');
-    reply($pass?200:503,['schema'=>'amnai.arbspectruby.postcheck/1','status'=>$pass?'VERIFIED':'BLOCKED','transport'=>'LIVE_HTTPS_POST','http_status'=>$code,'json_rpc_id'=>$msg['id']??null,'governing_language'=>$detail['governing_language']['name']??null,'remote_receipt_id'=>$detail['request_id']??null,'reason'=>$pass?null:substr($reason,0,120)]);
-  }
   if($op==='native') reply(200,['request_id'=>$id,'status'=>'NOT_RUN','compute_location'=>'VPS8','governing_language'=>agIdentity(),'reason'=>'This dev domain has no authenticated connection to VPS8 native kernels; no substitute or simulated computation']);
   if(!in_array($op,['stats','verify','lookup','neighbors','path','selftest'],true)) reply(400,['request_id'=>$id,'status'=>'REJECTED','reason'=>'UNKNOWN_OPERATION']);
   try {
