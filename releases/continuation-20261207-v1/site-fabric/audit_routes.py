@@ -25,12 +25,17 @@ import urllib.request
 import uuid
 import fcntl
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ORIGIN = "https://amnai.org"
 DEFAULT_CONFIG = "/etc/nginx/sites-enabled/amnai-network.conf"
+MAX_PROBES = 600
 MAX_BODY = 2 * 1024 * 1024
 MAX_TOTAL_BODY = 32 * 1024 * 1024
 MAX_NODES = 2000
+TRUSTED_INCLUDE_SHA256 = {
+    "/opt/amnai-kernels-panel/1.0.0/panel-location.conf":
+        "55c7ca1ff8789fa15cc2b7614a036de448bb1749def590c4852276717d590ecd",
+}
 BLOCKED_SEGMENTS = {
     "admin", "auth", "login", "logout", "signin", "sign-in", "signout", "sign-out",
     "oauth", "sso", "token", "tokens", "session", "sessions", "account", "accounts",
@@ -155,19 +160,26 @@ class Sources:
                     raise ValueError("requested root configuration is absent from the dump")
             else: self.raw[self.root] = dump.encode()
 
-    def allowed(self, path):
+    def exclusion_reason(self, path):
         path = os.path.normpath(path)
+        if path in TRUSTED_INCLUDE_SHA256: return None
         try: inside = os.path.commonpath([path, self.prefix]) == self.prefix
         except ValueError: inside = False
-        return inside and (path.endswith(".conf") or path == self.root)
+        if not inside: return "OUTSIDE_TRUSTED_PREFIX"
+        if not (path.endswith(".conf") or path == self.root): return "UNSUPPORTED_EXTENSION"
+        return None
+
+    def allowed(self, path):
+        return self.exclusion_reason(path) is None
 
     def load(self, path, stack=()):
         path = os.path.normpath(path)
         source_id = "cfg_" + digest(path.encode())[:16]
         if path in stack:
             self.notes.append({"code": "INCLUDE_CYCLE", "source_id": source_id}); return []
-        if not self.allowed(path):
-            self.notes.append({"code": "UNTRUSTED_OR_UNSUPPORTED_INCLUDE", "source_id": source_id}); return []
+        why = self.exclusion_reason(path)
+        if why:
+            self.notes.append({"code": "UNTRUSTED_OR_UNSUPPORTED_INCLUDE", "source_id": source_id, "reason": why}); return []
         if len(self.used) >= 128 and path not in self.used:
             self.notes.append({"code": "SOURCE_COUNT_LIMIT", "source_id": source_id}); return []
         if path not in self.used:
@@ -177,7 +189,9 @@ class Sources:
                     self.notes.append({"code": "INCLUDE_MISSING_FROM_DUMP", "source_id": source_id}); return []
             else:
                 real = str(Path(path).resolve())
-                if os.path.commonpath([real, self.prefix]) != self.prefix:
+                if path in TRUSTED_INCLUDE_SHA256 and real != path:
+                    self.notes.append({"code": "PINNED_INCLUDE_SYMLINK_REJECTED", "source_id": source_id}); return []
+                if path not in TRUSTED_INCLUDE_SHA256 and os.path.commonpath([real, self.prefix]) != self.prefix:
                     self.notes.append({"code": "INCLUDE_SYMLINK_OUTSIDE_PREFIX", "source_id": source_id}); return []
                 try:
                     with open(path, "rb") as stream: content = stream.read(1024*1024+1)
@@ -185,8 +199,13 @@ class Sources:
                     self.notes.append({"code": "INCLUDE_UNREADABLE", "source_id": source_id}); return []
             if len(content) > 1024*1024 or self.total + len(content) > 8*1024*1024:
                 self.notes.append({"code": "SOURCE_BYTES_LIMIT", "source_id": source_id}); return []
+            pin = TRUSTED_INCLUDE_SHA256.get(path)
+            if pin and digest(content) != pin:
+                self.notes.append({"code": "PINNED_INCLUDE_HASH_MISMATCH", "source_id": source_id,
+                                   "expected_sha256": pin, "observed_sha256": digest(content)}); return []
             self.raw[path] = content; self.total += len(content)
             self.used[path] = {"source_id": source_id, "sha256": digest(content), "bytes": len(content)}
+            if pin: self.used[path]["trust"] = "EXACT_PATH_AND_SHA256"
         nodes = parse(self.raw[path].decode("utf-8", "replace"), source_id)
         def expand(items):
             result = []
@@ -197,6 +216,10 @@ class Sources:
                     pattern = item.args[0]
                     if not os.path.isabs(pattern): pattern = os.path.join(self.prefix, pattern)
                     pattern = os.path.normpath(pattern)
+                    why = self.exclusion_reason(pattern)
+                    if why and not (why == "UNSUPPORTED_EXTENSION" and glob.has_magic(pattern)):
+                        self.notes.append({"code": "UNTRUSTED_OR_UNSUPPORTED_INCLUDE",
+                                           "source_id": "cfg_" + digest(pattern.encode())[:16], "reason": why}); continue
                     matches = sorted(
                         p for p in self.raw if config_glob_matches(p, pattern)
                     ) if self.dump is not None else sorted(glob.glob(pattern))
@@ -397,7 +420,9 @@ def atomic_write(path, data):
     os.replace(temporary, path)
 
 
-def audit(sources, out, max_probes=200, no_probe=False):
+def audit(sources, out, max_probes=MAX_PROBES, no_probe=False):
+    if not 1 <= max_probes <= MAX_PROBES:
+        raise ValueError(f"max-probes must be 1..{MAX_PROBES}")
     ast = sources.load(sources.root)
     configured, server_info = locations(ast)
     if not configured: raise ValueError("no configured locations found for explicit server_name amnai.org")
@@ -497,10 +522,11 @@ def main(argv=None):
     parser.add_argument("--nginx-prefix", default="/etc/nginx")
     parser.add_argument("--config-dump", type=Path)
     parser.add_argument("--out", type=Path, default=Path("/var/lib/amnai-site-fabric/public"))
-    parser.add_argument("--max-probes", type=int, default=200)
+    parser.add_argument("--max-probes", type=int, default=MAX_PROBES,
+                        help=f"Total configured-route and depth-1 requests, 1..{MAX_PROBES} (default: {MAX_PROBES})")
     parser.add_argument("--no-probe", action="store_true", help="Synthetic/preliminary parser runs only; every node remains NOT_PROBED")
     args = parser.parse_args(argv)
-    if not 1 <= args.max_probes <= 200: parser.error("max-probes must be 1..200")
+    if not 1 <= args.max_probes <= MAX_PROBES: parser.error(f"max-probes must be 1..{MAX_PROBES}")
     dump = args.config_dump.read_text() if args.config_dump else None
     sources = Sources(args.config, args.nginx_prefix, dump)
     args.out.mkdir(parents=True, exist_ok=True)

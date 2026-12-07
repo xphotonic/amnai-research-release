@@ -104,6 +104,15 @@ location ^~ /research/evidence/ {
 }
 location = /site-fabric { return 308 /site-fabric/; }
 location = /site-fabric/ {
+    alias /var/lib/amnai-site-fabric/public/;
+    index index.html;
+    autoindex off;
+    default_type text/html;
+    charset utf-8;
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}
+location = /site-fabric/index.html {
     alias /var/lib/amnai-site-fabric/public/index.html;
     default_type text/html;
     charset utf-8;
@@ -144,6 +153,8 @@ location /site-fabric/ { return 404; }
     cards=''.join('<a class="page-card" href="'+html.escape(u,quote=True)+'"><span class="card-top"><span class="tag">'+html.escape(tag)+'</span><span class="arrow" aria-hidden="true">↗</span></span><span class="card-name">'+html.escape(title)+'</span><span class="card-desc">'+html.escape(desc)+'</span><span class="card-foot">افتح الصفحة ←</span></a>' for u,tag,title,desc in links)
     section='<section class="directory-group research" id="continuation-20261207" aria-labelledby="group-continuation"><div class="group-heading"><div><span class="group-index">05 / المسار</span><h2 id="group-continuation">مساحات التشغيل والأدلة</h2><p>روابط الأعمال المتصلة ومخرجات البحث المحددة النطاق.</p></div><span class="group-count">08 صفحات</span></div><div class="cards">'+cards+'</div></section>'
     ptext=portal_original.decode()
+    if ptext.count('<small>01 — 04</small>')==1:
+        ptext=ptext.replace('<small>01 — 04</small>','<small>01 — 05</small>',1)
     if PORTAL.read_bytes()!=portal_original: raise RuntimeError('Concurrent portal change; stop without overwriting it')
     PORTAL.write_text(ptext.replace('</div></main>',section+'</div></main>',1))
     published=datetime.datetime.now(datetime.timezone.utc).isoformat()

@@ -2,7 +2,7 @@
   "schema": "amnai.continuation-bundle/1",
   "version": "20261207-v1",
   "files": {
-    "install_release.py": "33713f288d5de78a0a3f484c8cc4c182a5ed4036302324b79f795e32fde923f9",
+    "install_release.py": "772fdaf8b7d28b75dbdcde733fb3cce6007f8352632b95dabe8b36476093bd47",
     "publish-support/prepare_evidence.py": "70832b7ea1e4a6e639e6784ea99e49bca472ed48047b3d00f50781964a941272",
     "inventory-simulation/README_MICROJET_FIXED_SWEEP_R2_AR.md": "245e67b7bf26ffb4824cf793ea12d00ce9367d4a99848ef8e9c0d54a36dae96c",
     "research-console/server.py": "f0fdb8ee7f62288a39bcc203bfb68dc2c94a71923ef83be5e48b26c8a6ec521b",
@@ -15,13 +15,15 @@
     "research-console/verify_live.py": "551c76ec62b132cead312b86520020e3f502f9ca3a42a645a568c8402e76fa21",
     "research-console/README.md": "163030f5e6c51ac07ff6e978e8f680354da5a6e418a207787849c243a66baf53",
     "research-console/config.example.json": "5a1cd24097b2994ff206975b01b82c64bfee7ded23c228c943868966a5c34f34",
-    "site-fabric/audit_routes.py": "9984331f32daeab4b3e5862375ee3b130e2d7a32c998e6c786a8effe39370a1b",
+    "site-fabric/audit_routes.py": "d13596acef9933b926ea9cdaa0ea1ea7f254d3c7ca32541aa9d125d0ab58c09c",
     "site-fabric/run.py": "edab0e29e3dbf2dcf96d6830a98893c8af56f762decc8b1ff755873d498ddb8c",
     "site-fabric/index.html": "dd47917cb23976868954bebd9a83eeebe4ed2f62ccbf7efa8e58e90651d12c72",
-    "site-fabric/README_AR.md": "02ff674a532ef1ed8353a94050eb5c875dd557106a4de473a342aab5ae1c2071",
-    "site-fabric/amnai-site-fabric.service": "5b026bee371a1c4cdefe56af41135a9395389a6a9a6c66e0e637c9aeed4d31fa",
-    "site-fabric/amnai-site-fabric.timer": "9d00bac8ca20192b28bfa15e35f43267e12a305d5bb038c0b9c3a1cbad58e5a6"
+    "site-fabric/README_AR.md": "3c910a6be9a34b346c8f507e14ac5b52eb3b5afa2b31f18af0a5755783dcb5c5",
+    "site-fabric/amnai-site-fabric.service": "f9791975192697e85854c9751de391c1b1b11db5372132fe23cd1f107f5d9ff6",
+    "site-fabric/amnai-site-fabric.timer": "9d00bac8ca20192b28bfa15e35f43267e12a305d5bb038c0b9c3a1cbad58e5a6",
+    "publish-support/verify_static_evidence.py": "b9b8fe20c0e6a9cb72cce0037bb77613b3545badc611a13e662b26bc180f65cd"
   },
   "existing_blog": "PRESERVED_NOT_REPLACED",
-  "required_host": "srv1772800"
+  "required_host": "srv1772800",
+  "acceptance_patch": "index-alias-and-audit-coverage-1"
 }
