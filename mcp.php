@@ -17,8 +17,9 @@ require_once __DIR__.'/mcp-core.php';
 if ($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['check']??null)==='1') {
   try{
     $check=amBackend('verify',[]);
+    $gov=amBackend('governance',[]);
     http_response_code($check['status']==='VERIFIED'?200:503);
-    echo json_encode(['schema'=>'amnai.fabric-mcp.live-check/1','transport'=>'POST JSON-RPC','status'=>$check['status'],'graph_check'=>$check,'native_vps8'=>'NOT_RUN'],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    echo json_encode(['schema'=>'amnai.fabric-mcp.live-check/1','transport'=>'POST JSON-RPC','status'=>$check['status'],'graph_check'=>$check,'governance_check'=>$gov,'native_vps8'=>'NOT_RUN'],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
   }catch(Throwable $e){http_response_code(503);echo json_encode(['status'=>'BLOCKED','reason'=>$e->getMessage()]);}
   exit;
 }
@@ -44,7 +45,8 @@ function specs(): array {
         descriptor('fabric_lookup','Look up one public amnai.org URL in the canonical graph. Excludes query strings and protected content.',['type'=>'object','properties'=>['url'=>$url],'required'=>['url'],'additionalProperties'=>false]),
         descriptor('fabric_neighbors','List up to 40 inbound and outbound links for one public URL.',['type'=>'object','properties'=>['url'=>$url],'required'=>['url'],'additionalProperties'=>false]),
         descriptor('fabric_shortest_path','Run actual BFS on public directed graph between two URLs.',['type'=>'object','properties'=>['from'=>$url,'to'=>$url],'required'=>['from','to'],'additionalProperties'=>false]),
-        descriptor('fabric_native_status','Report native VPS8 kernel access gate. Explicit NOT_RUN when no authenticated native connection exists.',$empty)
+        descriptor('fabric_native_status','Report native VPS8 kernel access gate. Explicit NOT_RUN when no authenticated native connection exists.',$empty),
+        descriptor('fabric_governance','Verify ArbSpectRuby governing-language contract and preserve the original field programming languages, source SHA256 and evidence scope. Not a native execution.',$empty)
     ];
 }
 function validUrl($v): bool {
@@ -59,7 +61,7 @@ if(!array_key_exists('id',$req)) {http_response_code(202);exit;}
 $id=$req['id'];
 if(!is_int($id)&&!is_string($id)&&$id!==null)rpcError(null,-32600,'INVALID_ID');
 $method=$req['method']??null;
-if($method==='initialize')result($id,['protocolVersion'=>'2025-06-18','capabilities'=>['tools'=>(object)[]],'serverInfo'=>['name'=>'amnai-fabric-dev-readonly','version'=>'0.1.0'],'instructions'=>'Only public URL graph computation. Private VPS8 native execution is not available through this connection.']);
+if($method==='initialize')result($id,['protocolVersion'=>'2025-06-18','capabilities'=>['tools'=>(object)[]],'serverInfo'=>['name'=>'amnai-fabric-dev-readonly','version'=>'0.2.0'],'instructions'=>'ArbSpectRuby governs proof and evidence metadata; JSON transports data and the native field languages are unchanged. This MCP computes public graph relations only; private VPS8 native execution remains NOT_RUN.']);
 if($method==='ping')result($id,(object)[]);
 if($method==='tools/list')result($id,['tools'=>specs()]);
 if($method!=='tools/call')rpcError($id,-32601,'METHOD_NOT_FOUND');
@@ -68,7 +70,7 @@ if(!is_array($params)||!isset($params['name'])||!is_string($params['name']))rpcE
 $name=$params['name'];
 $args=$params['arguments']??[];
 if(!is_array($args))rpcError($id,-32602,'INVALID_ARGUMENTS');
-$routes=['fabric_stats'=>'stats','fabric_verify'=>'verify','fabric_lookup'=>'lookup','fabric_neighbors'=>'neighbors','fabric_shortest_path'=>'path','fabric_native_status'=>'native'];
+$routes=['fabric_stats'=>'stats','fabric_verify'=>'verify','fabric_lookup'=>'lookup','fabric_neighbors'=>'neighbors','fabric_shortest_path'=>'path','fabric_native_status'=>'native','fabric_governance'=>'governance'];
 if(!isset($routes[$name]))rpcError($id,-32602,'UNKNOWN_TOOL');
 $allowed=match($name){'fabric_lookup','fabric_neighbors'=>['url'],'fabric_shortest_path'=>['from','to'],default=>[]};
 if(count(array_diff(array_keys($args),$allowed))||count($args)!==count($allowed))rpcError($id,-32602,'INVALID_TOOL_ARGUMENTS');
