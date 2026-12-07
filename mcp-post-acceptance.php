@@ -28,15 +28,19 @@ $d=probe('tools/call',['name'=>'fabric_verify','arguments'=>(object)[]],4);
 $e=probe('tools/call',['name'=>'fabric_shortest_path','arguments'=>['from'=>'https://amnai.org/','to'=>'https://amnai.org/site-portal/']],5);
 $f=probe('tools/call',['name'=>'fabric_native_status','arguments'=>(object)[]],6);
 $g=probe('tools/call',['name'=>'fabric_lookup','arguments'=>['url'=>'https://invalid.example/']],7);
-$cp=payload($c);$dp=payload($d);$ep=payload($e);$fp=payload($f);
+$h=probe('tools/call',['name'=>'fabric_governance','arguments'=>(object)[]],8);
+$cp=payload($c);$dp=payload($d);$ep=payload($e);$fp=payload($f);$hp=payload($h);
 $checks=[
  'initialize'=>($a['data']['result']['protocolVersion']??null)==='2025-06-18'&&($a['ok']??false),
- 'tools_list'=>count($b['data']['result']['tools']??[])===6&&($b['ok']??false),
+ 'tools_list'=>count($b['data']['result']['tools']??[])===7&&($b['ok']??false),
  'stats_real_graph'=>($cp['status']??'')==='COMPUTED'&&($cp['result']['source_nodes']??null)===2306&&($cp['result']['source_edges']??null)===11382,
  'verify_edges'=>($dp['status']??'')==='VERIFIED'&&($dp['result']['broken_refs']??null)===0&&($dp['result']['duplicate_edges']??null)===0,
  'directed_bfs'=>($ep['status']??'')==='COMPUTED'&&($ep['result']['found']??false)===true&&($ep['result']['hops']??-1)===1,
  'native_gate'=>($fp['status']??'')==='NOT_RUN',
- 'reject_external_url'=>($g['data']['error']['code']??null)===-32602
+ 'reject_external_url'=>($g['data']['error']['code']??null)===-32602,
+ 'governor_arbspectruby'=>($hp['status']??null)==='VERIFIED'&&($hp['governing_language']['name']??null)==='ArbSpectRuby',
+ 'field_language_preserved'=>($hp['governing_language']['native_field_language_policy']??null)==='PRESERVE_VERBATIM'&&($hp['governing_language']['transport_language']??null)==='JSON',
+ 'native_layers_unchanged'=>($hp['governing_language']['native_layers_sha256']??null)==='b93ddd90044a058cd467f4646bfd906e5d373b79dc0f8042e7380ec247d166fe'
 ];
 $passed=count(array_filter($checks));$total=count($checks);
-echo json_encode(['schema'=>'amnai.fabric-dev.mcp-post-acceptance/1','result'=>$passed===$total?'VERIFIED':'FUNCTIONAL_FAIL','passed'=>$passed,'total'=>$total,'checks'=>$checks,'http_statuses'=>array_map(fn($x)=>$x['status']??null,[$a,$b,$c,$d,$e,$f,$g]),'source_sha256'=>$cp['source_sha256']??null,'receipt_ids'=>['stats'=>$cp['request_id']??null,'integrity'=>$dp['request_id']??null,'bfs'=>$ep['request_id']??null],'errors'=>array_map(fn($x)=>$x['error']??null,[$a,$b,$c,$d,$e,$f,$g])],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+echo json_encode(['schema'=>'amnai.fabric-dev.mcp-post-acceptance/1','result'=>$passed===$total?'VERIFIED':'FUNCTIONAL_FAIL','passed'=>$passed,'total'=>$total,'checks'=>$checks,'http_statuses'=>array_map(fn($x)=>$x['status']??null,[$a,$b,$c,$d,$e,$f,$g,$h]),'source_sha256'=>$cp['source_sha256']??null,'receipt_ids'=>['stats'=>$cp['request_id']??null,'integrity'=>$dp['request_id']??null,'bfs'=>$ep['request_id']??null,'governance'=>$hp['request_id']??null],'errors'=>array_map(fn($x)=>$x['error']??null,[$a,$b,$c,$d,$e,$f,$g])],JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
