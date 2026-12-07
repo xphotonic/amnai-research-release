@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 /** AMNAI development MCP core: public URL graph only; no shell, credentials, or private source. */
+require_once __DIR__.'/arbspectruby-governor.php';
 function amDocument(): array {
   $hash='8061b7694c4518584b6bf07484b420ae8e0cb14c28a98108515cb88b77ed0695';
   $url='https://amnai.org/research/evidence/amnai-directory/DIRECTORY.json';
@@ -35,10 +36,12 @@ function amPublicNode(array $n): array {
 }
 function amBackend(string $operation,array $args): array {
   $id=bin2hex(random_bytes(12));
-  if($operation==='native') return ['request_id'=>$id,'status'=>'NOT_RUN','compute_location'=>'VPS8','reason'=>'No authenticated native VPS8 kernel route; no canned computation'];
+  $governor=agIdentity();
+  if($operation==='governance') return ['schema'=>'amnai.fabric-governance-check/1','request_id'=>$id,'status'=>'VERIFIED','verification_scope'=>'GOVERNANCE_CONTRACT_ONLY','governing_language'=>$governor,'native_execution'=>'NOT_RUN'];
+  if($operation==='native') return ['request_id'=>$id,'status'=>'NOT_RUN','compute_location'=>'VPS8','governing_language'=>$governor,'reason'=>'No authenticated native VPS8 kernel route; no canned computation'];
   $d=amDocument();$byId=[];$byUrl=[];
   foreach($d['nodes'] as $n){$byId[$n['id']]=$n;if(amVisible($n))$byUrl[$n['url']]=$n;}
-  $out=['schema'=>'amnai.fabric-dev.mcp-result/1','request_id'=>$id,'source'=>'VPS8_PUBLIC_DIRECTORY','source_sha256'=>'8061b7694c4518584b6bf07484b420ae8e0cb14c28a98108515cb88b77ed0695','source_run_id'=>$d['source']['run_id']??null,'computation'=>'PHP_GRAPH_ALGORITHM_ON_ENTANGENTLAB'];
+  $out=['schema'=>'amnai.fabric-dev.mcp-result/1','request_id'=>$id,'source'=>'VPS8_PUBLIC_DIRECTORY','source_sha256'=>'8061b7694c4518584b6bf07484b420ae8e0cb14c28a98108515cb88b77ed0695','source_run_id'=>$d['source']['run_id']??null,'computation'=>'PHP_GRAPH_ALGORITHM_ON_ENTANGENTLAB','governing_language'=>$governor];
   if($operation==='stats'){
     $purpose=[];foreach($d['edges'] as $e){$p=$e['purpose'];$purpose[$p]=($purpose[$p]??0)+1;}ksort($purpose);
     return $out+['status'=>'COMPUTED','result'=>['source_nodes'=>count($d['nodes']),'source_edges'=>count($d['edges']),'visible_nodes'=>count($byUrl),'edge_purposes'=>$purpose]];
