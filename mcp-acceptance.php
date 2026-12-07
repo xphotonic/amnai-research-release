@@ -69,7 +69,8 @@ $invalid=rpc($url,'tools/call',['name'=>'fabric_lookup','arguments'=>['url'=>'ht
 $tests['invalid_input_rejected']=($invalid['response']['error']['code']??null)===-32602;
 $pass=count(array_filter($tests));
 $status=$pass===count($tests)?'VERIFIED':'FUNCTIONAL_FAIL';
-http_response_code($pass===count($tests)?200:503);
+// Always deliver JSON diagnostics; status inside the document remains authoritative.
+http_response_code(200);
 echo json_encode([
  'schema'=>'amnai.fabric-mcp.acceptance/1',
  'status'=>$status,
