@@ -47,11 +47,38 @@ if(isset($_GET['api'])){
   if(!is_string($op)) reply(400,['request_id'=>$id,'status'=>'REJECTED','reason'=>'INVALID_OPERATION']);
   if($_SERVER['REQUEST_METHOD']!=='GET') reply(405,['request_id'=>$id,'status'=>'REJECTED','reason'=>'METHOD_NOT_ALLOWED']);
   if($op==='native') reply(200,['request_id'=>$id,'status'=>'NOT_RUN','compute_location'=>'VPS8','reason'=>'This dev domain has no authenticated connection to VPS8 native kernels; no substitute or simulated computation']);
-  if(!in_array($op,['stats','verify','lookup','neighbors','path'],true)) reply(400,['request_id'=>$id,'status'=>'REJECTED','reason'=>'UNKNOWN_OPERATION']);
+  if(!in_array($op,['stats','verify','lookup','neighbors','path','selftest'],true)) reply(400,['request_id'=>$id,'status'=>'REJECTED','reason'=>'UNKNOWN_OPERATION']);
   try {
     $d=document();$byId=[];$byUrl=[];
     foreach($d['nodes'] as $n){$byId[$n['id']]=$n;if(visible($n))$byUrl[$n['url']]=$n;}
     $out=['schema'=>'amnai.fabric-dev.api/1','request_id'=>$id,'source'=>'VPS8_PUBLIC_DIRECTORY','source_sha256'=>EXPECTED_SHA256,'source_run_id'=>$d['source']['run_id']??null,'computation'=>'ACTUAL_PHP_GRAPH_ALGORITHM'];
+    if($op==='selftest') {
+      $from='https://amnai.org/';$to='https://amnai.org/site-portal/';
+      $lookup=isset($byUrl[$from],$byUrl[$to]);
+      $srcId=$lookup?$byUrl[$from]['id']:null;$destId=$lookup?$byUrl[$to]['id']:null;
+      $adj=[];$outgoing=0;
+      foreach($d['edges'] as $e) {
+        if(isset($byId[$e['source']],$byId[$e['target']])&&visible($byId[$e['source']])&&visible($byId[$e['target']])) {
+          $adj[$e['source']][]=$e['target'];if($e['source']===$srcId)$outgoing++;
+        }
+      }
+      $prev=[];$path=[];$found=false;
+      if($lookup) {
+        $q=new SplQueue();$q->enqueue($srcId);$prev[$srcId]=null;
+        while(!$q->isEmpty()&&!array_key_exists($destId,$prev)){
+          $u=$q->dequeue();foreach($adj[$u]??[] as $v)if(!array_key_exists($v,$prev)){$prev[$v]=$u;$q->enqueue($v);}
+        }
+        $found=array_key_exists($destId,$prev);
+        if($found){$u=$destId;do{$path[]=$byId[$u]['url'];$u=$prev[$u];}while($u!==null);$path=array_reverse($path);}
+      }
+      $negative=!isset($byUrl['https://amnai.org/__amnai-dev-missing-999999999/']);
+      $pass=$lookup&&$found&&$negative&&$outgoing>0&&($byUrl[$from]['status']??null)==='CAPTURED';
+      reply($pass?200:409,$out+['status'=>$pass?'VERIFIED':'FUNCTIONAL_FAIL','result'=>[
+        'lookup_from'=>$lookup?'FOUND':'MISSING','lookup_to'=>$lookup?'FOUND':'MISSING',
+        'outgoing_edges'=>$outgoing,'path_found'=>$found,'path_hops'=>$found?count($path)-1:null,
+        'path'=>$path,'nonexistent_url_rejected'=>$negative,
+        'method'=>'Exact lookup and BFS from freshly SHA256-verified canonical graph']]);
+    }
     if($op==='stats'){$k=[];foreach($d['edges'] as $e){$p=$e['purpose'];$k[$p]=($k[$p]??0)+1;}ksort($k);reply(200,$out+['status'=>'COMPUTED','result'=>['source_nodes'=>count($d['nodes']),'source_edges'=>count($d['edges']),'visible_nodes'=>count($byUrl),'edge_purposes'=>$k]]);}
     if($op==='verify'){
       $bad=0;$duplicate=0;$self=0;$seen=[];
