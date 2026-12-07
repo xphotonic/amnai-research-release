@@ -1,0 +1,48 @@
+{
+  "schema": "amnai.lean-library.publication.v1",
+  "source_index": "AMNAI_Lean_Source_Index_20261201.csv",
+  "publication_date": "2026-12-07",
+  "historical_evidence_only": true,
+  "fresh_kernel_replay": "NOT_RUN",
+  "originals_modified": false,
+  "rh_gate": "NOT_PROVED",
+  "files": [
+    {
+      "path": "theta-mellin-original/ThetaMellin_ZeroCriterion.lean",
+      "sha256": "82e6f132eeb45ed123724b93505d2ba810d50d660a062fcb0c6aaf2287f51617",
+      "git_blob_sha": "99ded690c2ab091fec4deb85037e88aad005be07",
+      "historical_status": "INDEX_RECORDED_VPS_VERIFIED",
+      "evidence": "replay_results.fixed.json; ThetaMellin_ZeroCriterion; trust=0; 11 theorems",
+      "scope": "Algebraic model and actual xi symmetry. Identification with theta–Mellin integrals not established; no RH proof.",
+      "bytes": 5209
+    },
+    {
+      "path": "mellin/MellinFourier.lean",
+      "sha256": "01f056298b59c96f5973632e1d72dfb8984b3f690db598c6756eb684d4eb434c",
+      "git_blob_sha": "130daa6dcd1787fce9d8318ec7ed77d6ec0e92f2",
+      "historical_status": "RECORDED_KERNEL_PASS_SOURCE_HASH_MATCH",
+      "evidence": "mellin-20261018-MellinFourier.lean",
+      "scope": "Mellin/Fourier logarithmic-coordinate integral identities under stated hypotheses; retains adapted Mathlib attribution and Apache license.",
+      "bytes": 9152
+    },
+    {
+      "path": "mellin/MellinConjugation_Readout.lean",
+      "sha256": "082faf7e835a3cc644c178da14a79b1cde734b293872d570277a6832e4b5c710",
+      "git_blob_sha": "f5071300b9c8f1d90413403c90fa13bf44cc69df",
+      "historical_status": "RECORDED_KERNEL_PASS_SOURCE_HASH_MATCH",
+      "evidence": "mellin-20261018-MellinConjugation/Readout.lean",
+      "scope": "Mellin readout under conjugation and weighted reciprocal reflection; local dependency files not included in this batch.",
+      "bytes": 5262
+    },
+    {
+      "path": "rh-protocols/ProtocolTargets.lean",
+      "sha256": "f7fc6616e6da1290a300aaf1f8957527daab4512ee8a06423d3bc139d1a8a06c",
+      "git_blob_sha": "90e19b134b4cdb939a4b7eaf0335a0caa8c98b4d",
+      "historical_status": "RECORDED_KERNEL_PASS_SOURCE_HASH_MATCH",
+      "evidence": "assembly-20260918-ProtocolTargets; network-20260920-ProtocolTargets",
+      "scope": "Specifications and checks only, not a completed theorem establishing RH; local dependencies not included.",
+      "bytes": 1983
+    }
+  ],
+  "license_note": "The original source notices are unchanged. Mellin/LICENSE is the standard Apache 2.0 text from pinned Mathlib; not claimed to be the recovered original package license file."
+}
