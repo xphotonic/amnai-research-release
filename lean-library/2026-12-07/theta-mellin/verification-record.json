@@ -1,0 +1,38 @@
+{
+  "schema": "amnai.lean-library.publication.v1",
+  "publication_date": "2026-12-07",
+  "source_index": "AMNAI_Lean_Source_Index_20261201.csv",
+  "sha256_method": "SHA-256 of original base64-decoded Git blob bytes; empty and abc test vectors passed",
+  "lean_version": "4.19.0",
+  "mathlib_revision": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "historical_ci": {
+    "run_id": "45811295242",
+    "recorded_exit_code": 0
+  },
+  "fresh_kernel_replay": "NOT_RUN",
+  "rh_gate": "NOT_PROVED",
+  "originals_modified": false,
+  "scope": "Exact research source copies only. Historical source hash match is not a new kernel check, independent research acceptance, or mathlib inclusion.",
+  "files": [
+    {
+      "path": "lean-library/2026-12-07/theta-mellin/NumberStructure.lean",
+      "sha256": "402a42ec47db841a028d57e80261fa03ddd68d08c9df7b9c2b0dd1b904ff8826",
+      "bytes": 1430,
+      "git_blob_sha": "707c696da754a2865aeca209771ba455dfeb7c49",
+      "source_commit": "b67c4e679382978fa7574eb1667868f01179649f",
+      "historical_evidence_id": "number-structure-github-20261126",
+      "verification_status": "RECORDED_KERNEL_PASS_SOURCE_HASH_MATCH",
+      "scope": "Five universal quotient/remainder/cost theorems and two examples. Q=0 iff divisibility requires N != 0."
+    },
+    {
+      "path": "lean-library/2026-12-07/theta-mellin/ThetaMellin_ZeroCriterion_v2.lean",
+      "sha256": "50948ed53c816bfe50afe65be49f43a42676a550e5667160d0a9fa3d24276ddd",
+      "bytes": 5041,
+      "git_blob_sha": "ea1394d9212ef41010f4da118fb83fd26f286cf4",
+      "source_commit": "b67c4e679382978fa7574eb1667868f01179649f",
+      "historical_evidence_id": "theta-short-github-20261126",
+      "verification_status": "RECORDED_KERNEL_PASS_SOURCE_HASH_MATCH",
+      "scope": "17 declarations: xi functional equation, algebraic residual-energy identities and mirror involution. Analytic representation and uniqueness conclusions are conditional. No RH proof."
+    }
+  ]
+}
