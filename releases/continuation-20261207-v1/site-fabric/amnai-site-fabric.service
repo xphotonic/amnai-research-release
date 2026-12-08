@@ -1,0 +1,21 @@
+[Unit]
+Description=AMNAI public route evidence and JSON link graph
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /srv/amnai-site-fabric/run.py --config /etc/nginx/sites-enabled/amnai-network.conf --out /var/lib/amnai-site-fabric/public
+WorkingDirectory=/srv/amnai-site-fabric
+StateDirectory=amnai-site-fabric
+UMask=0022
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/amnai-site-fabric
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TimeoutStartSec=30min
+MemoryMax=256M
+CPUQuota=50%
+

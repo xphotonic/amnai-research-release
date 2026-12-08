@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMNAI — مسارات الموقع ونسيج الروابط</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#100d17;color:#eee7fa}body{max-width:1200px;margin:auto;padding:26px}h1{font-size:clamp(1.4rem,4vw,2.3rem)}p{line-height:1.8;color:#d3c5e5}a{color:#c8a7ff}header{border-bottom:1px solid #40334e;padding-bottom:18px}.cards{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.card{background:#201829;border:1px solid #493653;border-radius:12px;padding:18px;min-width:140px}.number{display:block;font-size:1.8rem;font-weight:700}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid #3c3047;padding:12px;text-align:right}td.path{direction:ltr;text-align:left;word-break:break-word}input{box-sizing:border-box;width:100%;padding:14px;background:#231a2e;border:1px solid #70518c;color:inherit;border-radius:9px}.badge{white-space:nowrap;font-family:monospace}.good{color:#8ae4b7}.bad{color:#ffaaa9}.muted{color:#a998b7}.note{border-right:3px solid #9563c8;padding:10px 15px;background:#1b1424}.links{font-size:.8rem;max-width:300px}summary{cursor:pointer}footer{margin:20px 0;font-size:.85rem}.error{color:#ffaaa9}
+</style>
+<header><h1>مسارات AMNAI ونسيج الروابط</h1><p>قراءة من إعداد الموقع وصفحاته العامة، مع بصمة المحتوى وروابطه وتغيره عن المراجعة السابقة.</p><p id="stamp" class="muted">جارٍ تحميل سجل المراجعة…</p><a href="graph.json" download>تنزيل سجل JSON الكامل</a></header>
+<p class="note">نجاح استجابة HTTPS يثبت الوصول إلى الصفحة. التحقق من وظيفة الخدمة وتشغيل حساباتها يبقى <b>NOT_RUN</b> في هذا الفحص. المسارات المحمية والمستبعدة تظهر بحالتها الفعلية.</p>
+<div id="cards" class="cards"></div><p id="limits"></p><details><summary>التغيرات والتغطية</summary><p id="changes"></p><p id="coverage"></p></details>
+<p><input id="search" type="search" placeholder="ابحث بالمسار أو الحالة أو سبب عدم الفحص" aria-label="بحث المسارات"></p>
+<div class="scroll"><table><thead><tr><th>المسار</th><th>الوصول</th><th>التحقق الوظيفي</th><th>البصمة والروابط</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>سجل لصفحات عامة من amnai.org فقط. لا يستخدم الفحص حسابًا مسجلًا أو بيانات اعتماد، ولا يتبع الروابط الخارجية.</footer>
+<script>
+let graph,byId;
+const text=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el};
+function render(){const query=document.querySelector('#search').value.trim().toLowerCase(),body=document.querySelector('#rows');body.replaceChildren();
+ for(const n of graph.nodes){if(![n.path,n.display,n.status,n.reason].join(' ').toLowerCase().includes(query))continue;
+ const tr=document.createElement('tr'),path=document.createElement('td');path.className='path';
+ if(n.path&&n.http_status){const a=text('a',n.path);a.href='https://amnai.org'+n.path;a.target='_blank';a.rel='noopener noreferrer';path.append(a)}else path.textContent=n.path||n.display||'مسار غير حرفي';tr.append(path);
+ const state=text('td',n.status+(n.http_status?' · '+n.http_status:''),'badge '+(n.status==='HTTP_OK'?'good':n.status==='NOT_PROBED'?'muted':'bad'));if(n.reason)state.append(text('div',n.reason,'muted'));tr.append(state,text('td',n.functional_status,'badge muted'));
+ const evidence=document.createElement('td');if(n.content_sha256)evidence.append(text('div',n.content_sha256.slice(0,16)+'…','path'));if(n.body_truncated)evidence.append(text('div','بصمة الجزء المقروء فقط','muted'));
+ const outgoing=graph.edges.filter(e=>e.from===n.id);if(outgoing.length){const details=document.createElement('details');details.className='links';details.append(text('summary',outgoing.length+' روابط مسجلة'));for(const edge of outgoing){const target=byId.get(edge.to);details.append(text('div',target?.path||target?.display||edge.to))}evidence.append(details)}tr.append(evidence);body.append(tr)}
+}
+fetch('graph.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(g=>{graph=g;byId=new Map(g.nodes.map(n=>[n.id,n]));
+ document.querySelector('#stamp').textContent='المراجعة: '+new Date(g.observed_at).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'})+' — '+g.run_id+' — '+g.execution_status;
+ const counts=g.coverage.status_counts;for(const [label,count]of [['المسارات المسجلة',g.coverage.total_nodes],['استجابة ناجحة',counts.HTTP_OK||0],['محمية 401/403',counts.HTTP_PROTECTED||0],['غير مفحوصة',counts.NOT_PROBED||0],['وظيفة لم تُختبر',g.coverage.functional_not_run]]){const c=text('div',label,'card');c.append(text('span',count,'number'));document.querySelector('#cards').append(c)}
+ document.querySelector('#limits').textContent='الحدود: '+g.limits.maximum_requests+' طلب GET، عمق متابعة '+g.limits.depth+'، وحتى 2 MiB للصفحة. الاستجابات الكبيرة قد تحمل بصمة جزئية.';
+ const c=g.changes;document.querySelector('#changes').textContent=c.baseline_available?'أضيف '+c.added.length+'، أزيل '+c.removed.length+'، تغير '+c.changed.length+'، تراجع الوصول في '+c.reachability_regressions.length+'، وأصبح غير مفحوص '+c.newly_unprobed.length+'.':'هذه أول لقطة متاحة؛ لا توجد مراجعة سابقة للمقارنة.';
+ document.querySelector('#coverage').textContent='فُحص '+g.coverage.configured_nodes_probed+' من '+g.coverage.configured_unique_nodes+' مسارًا معرفًا في الإعداد ('+g.coverage.configured_coverage_percent.toFixed(1)+'%). يشمل المقام المسارات النمطية والمسمّاة والمستبعدة. المسارات التي تُنشئها التطبيقات ولا تظهر في الإعداد أو الروابط خارج هذا الحصر. ملاحظات المصادر: '+g.source_notes.length+'.';render();
+}).catch(e=>{document.querySelector('#stamp').textContent='لم يتوفر سجل المراجعة: '+e.message;document.querySelector('#stamp').className='error'});document.querySelector('#search').addEventListener('input',()=>graph&&render());
+</script></html>

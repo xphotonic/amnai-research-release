@@ -1,0 +1,30 @@
+[Unit]
+Description=AMNAI bounded contour computation console
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=amnai-research-console
+StateDirectoryMode=0750
+WorkingDirectory=/srv/amnai-research-console/current
+ExecStart=/usr/bin/python3 /srv/amnai-research-console/current/server.py --config /etc/amnai-research-console.json --port 18949
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=50
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=512M
+TasksMax=24
+LimitNOFILE=256
+
+[Install]
+WantedBy=multi-user.target

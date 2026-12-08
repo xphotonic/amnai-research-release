@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh AMNAI route evidence every six hours
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=6h
+RandomizedDelaySec=2min
+Persistent=true
+Unit=amnai-site-fabric.service
+
+[Install]
+WantedBy=timers.target
+
